@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
-import { PORTFOLIO_DATA } from "../data/portfolio.data";
+import { PORTFOLIO_DATA } from "../src/data/portfolio.data";
 
 const prisma = new PrismaClient();
 

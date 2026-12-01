@@ -8,18 +8,43 @@ import { AppModule } from "./app.module";
 import { TransformInterceptor } from "./common/interceptors/transform.interceptor";
 import { AllExceptionsFilter } from "./common/filters/http-exception.filter";
 
-function parseCorsOrigins(): string[] | boolean {
+function parseCorsOrigins():
+  | ((origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => void)
+  | boolean {
   const raw = process.env.CORS_ORIGINS;
-  if (raw && raw.trim().length > 0) {
-    return raw
-      .split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean);
-  }
-  if (process.env.NODE_ENV === "production") {
+  const configured = raw
+    ? raw
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    : [];
+
+  if (configured.length === 0 && process.env.NODE_ENV === "production") {
     return false;
   }
-  return ["http://localhost:3000", "http://127.0.0.1:3000"];
+
+  const patterns =
+    configured.length > 0
+      ? configured
+      : ["http://localhost:3000", "http://127.0.0.1:3000"];
+
+  return (origin, callback) => {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const allowed = patterns.some((pattern) => {
+      if (pattern === origin) return true;
+      if (pattern.includes("*")) {
+        const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+        return new RegExp(`^${escaped}$`).test(origin);
+      }
+      return false;
+    });
+
+    callback(null, allowed);
+  };
 }
 
 async function bootstrap() {

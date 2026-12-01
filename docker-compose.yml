@@ -1,6 +1,7 @@
 services:
   # ----------------------------------------------------
-  # POSTGRESQL 16 (Port 1402 & Parol 1402)
+  # POSTGRESQL 16 (Dedicated isolated port 1403 on loopback)
+  # Note: Port 1402 on host is already used by nyver_postgres
   # ----------------------------------------------------
   postgres:
     image: postgres:16-alpine
@@ -11,7 +12,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-1402}"
       POSTGRES_DB: ${POSTGRES_DB:-one_humoyun}
     ports:
-      - "1402:5432"
+      - "127.0.0.1:1403:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -38,7 +39,7 @@ services:
       ADMIN_USERNAME: "${ADMIN_USERNAME:-humoyun}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-change_me_strong_password}"
       JWT_SECRET: "${JWT_SECRET:-change_me_long_random_jwt_secret_at_least_32_chars}"
-      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:3000,https://humoyun.dev}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:3000,https://*.vercel.app,https://humoyun.dev}"
     volumes:
       - server_uploads:/app/uploads
     ports:
