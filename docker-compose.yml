@@ -1,0 +1,66 @@
+services:
+  # ----------------------------------------------------
+  # POSTGRESQL 16 (Port 1402 & Parol 1402)
+  # ----------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: one_humoyun_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-1402}"
+      POSTGRES_DB: ${POSTGRES_DB:-one_humoyun}
+    ports:
+      - "1402:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - one_humoyun_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-one_humoyun}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------
+  # NESTJS BACKEND SERVER (Port 4000)
+  # ----------------------------------------------------
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: one_humoyun_server
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-1402}@postgres:5432/${POSTGRES_DB:-one_humoyun}?schema=public"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-humoyun}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-change_me_strong_password}"
+      JWT_SECRET: "${JWT_SECRET:-change_me_long_random_jwt_secret_at_least_32_chars}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:3000,https://humoyun.dev}"
+    volumes:
+      - server_uploads:/app/uploads
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - one_humoyun_network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  postgres_data:
+    driver: local
+  server_uploads:
+    driver: local
+
+networks:
+  one_humoyun_network:
+    driver: bridge

@@ -1,0 +1,107 @@
+// Prisma Schema for Humoyun (Vorlun) Portfolio & AI Systems Architecture
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id               String   @id @default("primary")
+  name             String
+  handle           String
+  fullName         String
+  headline         String
+  subheadline      String
+  statusBadge      String
+  location         String
+  email            String
+  phone            String
+  telegram         String
+  telegramUsername String
+  github           String
+  linkedin         String
+  bio              String
+  cvAtsUrl         String
+  cvFsUrl          String
+  stats            String   // Stored as JSON string
+  updatedAt        DateTime @updatedAt
+}
+
+model Project {
+  id                     String   @id @default(uuid())
+  slug                   String   @unique
+  title                  String
+  subtitle               String
+  tagline                String
+  category               String
+  liveUrl                String?
+  githubUrl              String?
+  role                   String
+  timeline               String
+  description            String
+  gradient               String
+  accentColor            String
+  architecturalDecisions String   // Stored as JSON string
+  metrics                String   // Stored as JSON string
+  tags                   String   // Stored as JSON string
+  pipelineSteps          String?  // Stored as JSON string
+  schemaHighlights       String?  // Stored as JSON string
+  codeHighlight          String?  // Stored as JSON string
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model Skill {
+  id              String   @id @default(uuid())
+  name            String   @unique
+  category        String   // "Backend" | "Frontend" | "AI & Systems" | "DevOps & Tools" | "Languages"
+  proficiency     Int
+  experience      String
+  summary         String
+  terminalCommand String
+  terminalOutput  String   // Stored as JSON string
+  metrics         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Milestone {
+  id           String   @id @default(uuid())
+  title        String?
+  year         String
+  period       String
+  role         String
+  organization String
+  location     String
+  type         String   // "career" | "education" | "award" | "competitive"
+  description  String
+  highlights   String   // Stored as JSON string
+  technologies String   // Stored as JSON string
+  createdAt    DateTime @default(now())
+}
+
+model ContactMessage {
+  id            String   @id @default(uuid())
+  subject       String
+  message       String
+  senderEmail   String?
+  senderContact String?
+  clientIp      String?
+  userAgent     String?
+  status        String   @default("QUEUED") // QUEUED, PROCESSED, ARCHIVED
+  createdAt     DateTime @default(now())
+}
+
+model TelemetrySnapshot {
+  id                String   @id @default(uuid())
+  fps               Int      @default(60)
+  uptime            String   @default("99.98%")
+  nodesOnline       Int      @default(24)
+  activeConnections Int      @default(142)
+  systemStatus      String   @default("OPTIMAL")
+  memoryUsageMb     Float
+  createdAt         DateTime @default(now())
+}
